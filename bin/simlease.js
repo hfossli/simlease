@@ -14,7 +14,10 @@ Options:
   --owner-root <path>    Root tied to the lease for stale pruning (default: git worktree root)
   --runtime <spec>       Runtime identifier or version (default: latest)
   --device-type <spec>   Device type identifier or name (default: preferred iPhone)
-  --name-prefix <prefix> Simulator name prefix (default: simlease-wt)
+  --label <label>        Namespace stamped on every simulator name so you can find
+                         and clean them up (default: simlease). Rarely set.
+  --name <name>          Distinguishes multiple simulators sharing a --cwd
+                         (e.g. several apps in one directory)
   --prune                Prune stale lease entries and exit
   --release              Release lease entries for --cwd and exit (also prunes)
   --verbose              Print diagnostics to stderr
@@ -23,7 +26,7 @@ Options:
 Environment:
   SIMLEASE_RUNTIME       Same as --runtime
   SIMLEASE_DEVICE_TYPE   Same as --device-type
-  SIMLEASE_NAME_PREFIX   Same as --name-prefix
+  SIMLEASE_LABEL         Same as --label
   SIMLEASE_LEASE_DIR     Override the lease cache directory`);
 }
 
@@ -59,8 +62,11 @@ function parseArgs(argv) {
       case "--device-type":
         args.deviceType = argv[++i];
         break;
-      case "--name-prefix":
-        args.namePrefix = argv[++i];
+      case "--label":
+        args.label = argv[++i];
+        break;
+      case "--name":
+        args.name = argv[++i];
         break;
       default:
         throw new Error(`Unknown argument: ${value}`);
@@ -87,7 +93,8 @@ function main() {
     ownerRoot: args.ownerRoot,
     runtime: args.runtime,
     deviceType: args.deviceType,
-    namePrefix: args.namePrefix,
+    label: args.label,
+    name: args.name,
     logger,
   });
   if (!udid) throw new Error("simlease returned an empty UDID");

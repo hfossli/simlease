@@ -14,7 +14,8 @@ Options:
   --owner-root <path>    Passed to the lease step when UDID is omitted
   --runtime <spec>       Passed to the lease step when UDID is omitted
   --device-type <spec>   Passed to the lease step when UDID is omitted
-  --name-prefix <prefix> Passed to the lease step when UDID is omitted
+  --label <label>        Passed to the lease step when UDID is omitted
+  --name <name>          Passed to the lease step when UDID is omitted
   --focus                Focus Simulator.app on the booted device
   --verbose              Print diagnostics to stderr
   -h, --help             Show this help`);
@@ -58,8 +59,12 @@ function parseArgs(argv) {
         args.deviceType = takeValue(i, arg);
         i += 1;
         break;
-      case "--name-prefix":
-        args.namePrefix = takeValue(i, arg);
+      case "--label":
+        args.label = takeValue(i, arg);
+        i += 1;
+        break;
+      case "--name":
+        args.name = takeValue(i, arg);
         i += 1;
         break;
       default:

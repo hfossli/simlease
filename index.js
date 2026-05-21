@@ -311,6 +311,20 @@ function resolveLeaseKey({ cwd, runtime, deviceType, namePrefix }) {
   return `${cwd}\t${runtime.identifier}\t${deviceType.identifier}\t${namePrefix}`;
 }
 
+// Build the simulator name prefix from the label namespace, the worktree root,
+// and an optional caller-supplied name. The name (when given) makes the prefix —
+// and therefore the lease key and device — distinct within a single directory.
+//
+//   {label}-{slug(worktreeRoot)}[-{slug(name)}]
+//
+function buildNamePrefix({ label, worktreeRoot, name }) {
+  const sessionRoot = String(worktreeRoot)
+    .replace(/^\/+/, "")
+    .replace(/[^a-zA-Z0-9]/g, "-");
+  const nameSegment = name ? `-${slugify(name).slice(0, 24)}` : "";
+  return `${label}-${slugify(sessionRoot).slice(0, 24)}${nameSegment}`;
+}
+
 function pruneLeaseState(state, { logger } = {}) {
   const next = { leases: {} };
   for (const [key, lease] of Object.entries(state.leases || {})) {
@@ -369,7 +383,12 @@ function resolveCwd(cwd) {
  * @param {string} [options.ownerRoot]  Root tied to the lease for stale pruning (default: git worktree root of cwd).
  * @param {string} [options.runtime]    Runtime id or version, or "latest" (default: latest).
  * @param {string} [options.deviceType] Device type id or name (default: preferred iPhone).
- * @param {string} [options.namePrefix] Simulator name prefix (default: "simlease-wt").
+ * @param {string} [options.label]      Namespace stamped on every simulator name so you can
+ *                                      find and clean them up (default: "simlease"). Constant
+ *                                      across directories and apps; rarely set.
+ * @param {string} [options.name]       Distinguishes multiple simulators sharing a cwd
+ *                                      (e.g. several apps in one directory). Omit for one
+ *                                      simulator per cwd.
  * @param {function} [options.logger]   Diagnostics sink.
  * @returns {string} The leased simulator UDID.
  */
@@ -381,8 +400,8 @@ function leaseSimulator(options = {}) {
     runtime: options.runtime || process.env.SIMLEASE_RUNTIME || process.env.IOS_SIM_RUNTIME || "latest",
     deviceType:
       options.deviceType || process.env.SIMLEASE_DEVICE_TYPE || process.env.IOS_SIM_DEVICE_TYPE || "",
-    namePrefix:
-      options.namePrefix || process.env.SIMLEASE_NAME_PREFIX || process.env.IOS_SIM_NAME_PREFIX || "simlease-wt",
+    label: options.label || process.env.SIMLEASE_LABEL || "simlease",
+    name: options.name == null ? "" : String(options.name),
     logger: options.logger,
   };
 
@@ -399,10 +418,11 @@ function createOrReuseLease(args) {
   const runtime = selectRuntime(catalog.runtimes, args.runtime);
   const deviceType = selectDeviceType(catalog.devicetypes, args.deviceType);
   const worktreeRoot = args.ownerRoot || getWorktreeRoot(args.cwd);
-  const sessionRoot = String(worktreeRoot)
-    .replace(/^\/+/, "")
-    .replace(/[^a-zA-Z0-9]/g, "-");
-  const namePrefix = `${args.namePrefix}-${slugify(sessionRoot).slice(0, 24)}`;
+  const namePrefix = buildNamePrefix({
+    label: args.label,
+    worktreeRoot,
+    name: args.name,
+  });
   const leaseKey = resolveLeaseKey({ cwd: args.cwd, runtime, deviceType, namePrefix });
 
   let state = pruneLeaseState(readLeaseState(), args);
@@ -511,5 +531,6 @@ module.exports = {
     cmpVersionDesc,
     normalizeVersionSpec,
     slugify,
+    buildNamePrefix,
   },
 };

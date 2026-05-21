@@ -23,6 +23,7 @@ simlease                       # lease (create or reuse) a simulator, prints its
 simlease --cwd /path           # key the lease to another directory
 simlease --runtime 18.2        # pick a specific iOS runtime (default: latest)
 simlease --device-type "iPhone 16 Pro"
+simlease --name web            # distinct simulator for "web" within the same directory
 simlease --prune               # drop stale leases and exit
 simlease --release             # forget the lease(s) for --cwd and exit
 
@@ -40,8 +41,15 @@ xcrun simctl install "$UDID" MyApp.app
 
 ### How it works
 
-- A lease maps `(directory, runtime, device type, name prefix)` to a simulator
-  it creates on demand (named with that prefix), reusing it on later calls.
+- A lease maps `(directory, runtime, device type, simulator name)` to a
+  simulator it creates on demand, reusing it on later calls.
+- Each simulator is named `{label}-{directory}[-{name}]-{runtime}-{device}`:
+  - `label` is a fixed namespace (default `simlease`) so you can spot and clean
+    up simlease's devices — you rarely change it.
+  - the directory segment is derived automatically, giving each worktree its own
+    simulator.
+  - `name` is optional and only needed when one directory needs several
+    simulators (e.g. one per app); distinct names get distinct simulators.
 - Leases are stored in `~/.cache/simlease/leases.json`, guarded by a lock file
   so concurrent callers won't collide.
 - Stale leases — missing directory, missing owner root, or a deleted simulator
@@ -69,7 +77,8 @@ Returns a simulator UDID, creating one if needed. Options:
 | `ownerRoot` | git worktree root of `cwd` | Root tied to the lease for stale pruning. |
 | `runtime` | `"latest"` | Runtime identifier or version (e.g. `18.2`). |
 | `deviceType` | preferred iPhone | Device type identifier or name. |
-| `namePrefix` | `"simlease-wt"` | Simulator name prefix. |
+| `label` | `"simlease"` | Namespace stamped on every simulator name so you can find and clean them up. Constant across directories and apps; rarely set. |
+| `name` | — | Distinguishes multiple simulators sharing a `cwd` (e.g. several apps in one directory). Omit for one simulator per `cwd`. |
 | `logger` | — | Function called with diagnostic strings. |
 
 #### `bootSimulator(options?) => string`
@@ -99,7 +108,7 @@ Returns the directory where leases are stored.
 | --- | --- |
 | `SIMLEASE_RUNTIME` | Default runtime (same as `--runtime`). |
 | `SIMLEASE_DEVICE_TYPE` | Default device type (same as `--device-type`). |
-| `SIMLEASE_NAME_PREFIX` | Default name prefix (same as `--name-prefix`). |
+| `SIMLEASE_LABEL` | Default label namespace (same as `--label`). |
 | `SIMLEASE_LEASE_DIR` | Override the lease cache directory. |
 
 ## License

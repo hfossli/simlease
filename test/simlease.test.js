@@ -8,7 +8,7 @@ const path = require("node:path");
 const { execFileSync } = require("node:child_process");
 
 const sim = require("../index.js");
-const { selectRuntime, selectDeviceType, cmpVersionDesc, normalizeVersionSpec, slugify } =
+const { selectRuntime, selectDeviceType, cmpVersionDesc, normalizeVersionSpec, slugify, buildNamePrefix } =
   sim._internal;
 
 const RUNTIMES = [
@@ -77,6 +77,19 @@ test("slugify lowercases and collapses non-alphanumerics", () => {
   assert.strictEqual(slugify("iPhone 16 Pro!"), "iphone-16-pro");
 });
 
+test("buildNamePrefix omits the name segment when no name is given", () => {
+  const prefix = buildNamePrefix({ label: "simlease", worktreeRoot: "/Users/me/proj" });
+  assert.strictEqual(prefix, "simlease-users-me-proj");
+});
+
+test("buildNamePrefix appends a slugified name segment when given", () => {
+  const root = "/Users/me/proj";
+  const web = buildNamePrefix({ label: "simlease", worktreeRoot: root, name: "web" });
+  const api = buildNamePrefix({ label: "simlease", worktreeRoot: root, name: "api" });
+  assert.strictEqual(web, "simlease-users-me-proj-web");
+  assert.notStrictEqual(web, api);
+});
+
 function withTempLeaseDir(run) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "simlease-test-"));
   const prev = process.env.SIMLEASE_LEASE_DIR;
@@ -119,3 +132,16 @@ test("CLI rejects unknown arguments", () => {
     execFileSync(process.execPath, [bin, "--nope"], { encoding: "utf8", stdio: "pipe" })
   );
 });
+
+for (const flag of ["--name", "--label"]) {
+  test(`CLI accepts ${flag} (does not treat it as unknown)`, () => {
+    const bin = path.join(__dirname, "..", "bin", "simlease.js");
+    try {
+      execFileSync(process.execPath, [bin, flag, "x"], { encoding: "utf8", stdio: "pipe" });
+    } catch (error) {
+      // Off macOS (or without Xcode) the lease step fails — that's fine. What we
+      // assert is that arg parsing accepted the flag rather than rejecting it.
+      assert.doesNotMatch(String(error.stderr || ""), /Unknown argument/);
+    }
+  });
+}
