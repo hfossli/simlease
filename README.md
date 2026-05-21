@@ -1,4 +1,4 @@
-# simlease
+# @hfossli/simlease
 
 Lease (and boot) a stable iOS simulator for a directory. Run it twice from the
 same directory and you get the same simulator UDID back; run it from a different
@@ -10,11 +10,16 @@ Works as a **CLI** and as a **JS library**. **macOS only** — it drives Xcode's
 
 ## Install
 
+Distributed via GitHub (not the npm registry):
+
 ```sh
-npm install simlease           # as a dependency
-npm install -g simlease        # as a global CLI
-npx simlease                   # one-off, no install
+npm install hfossli/simlease           # as a dependency
+npm install -g hfossli/simlease        # as a global CLI (installs the `simlease` + `simboot` bins)
+npx github:hfossli/simlease            # one-off, no install
 ```
+
+Pin to a tag for reproducible installs, e.g. `npm install github:hfossli/simlease#v1.0.1`.
+The package name is `@hfossli/simlease`, so import it as such once installed.
 
 ## CLI
 
@@ -58,7 +63,7 @@ xcrun simctl install "$UDID" MyApp.app
 ## Library
 
 ```js
-const { leaseSimulator, bootSimulator } = require("simlease");
+const { leaseSimulator, bootSimulator } = require("@hfossli/simlease");
 
 const udid = leaseSimulator();                       // keyed to process.cwd()
 const booted = bootSimulator({ focus: true });       // lease + boot + focus

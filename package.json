@@ -1,8 +1,11 @@
 {
-  "name": "simlease",
+  "name": "@hfossli/simlease",
   "version": "1.0.1",
   "description": "Lease and boot a stable iOS simulator per directory — usable as a CLI or a JS library. macOS only.",
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "author": "Håvard Fossli <hfossli@gmail.com>",
   "repository": {
     "type": "git",
