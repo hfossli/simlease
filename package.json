@@ -1,6 +1,6 @@
 {
   "name": "simlease",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Lease and boot a stable iOS simulator per directory — usable as a CLI or a JS library. macOS only.",
   "license": "MIT",
   "author": "Håvard Fossli <hfossli@gmail.com>",
@@ -29,7 +29,10 @@
   },
   "main": "index.js",
   "exports": {
-    ".": "./index.js"
+    ".": "./index.js",
+    "./bin/simlease.js": "./bin/simlease.js",
+    "./bin/simboot.js": "./bin/simboot.js",
+    "./package.json": "./package.json"
   },
   "bin": {
     "simlease": "bin/simlease.js",
