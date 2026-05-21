@@ -1,0 +1,47 @@
+{
+  "name": "simlease",
+  "version": "1.0.0",
+  "description": "Lease and boot a stable iOS simulator per directory — usable as a CLI or a JS library. macOS only.",
+  "license": "MIT",
+  "author": "Håvard Fossli <hfossli@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hfossli/simlease.git"
+  },
+  "homepage": "https://github.com/hfossli/simlease#readme",
+  "bugs": {
+    "url": "https://github.com/hfossli/simlease/issues"
+  },
+  "keywords": [
+    "ios",
+    "simulator",
+    "simctl",
+    "xcode",
+    "lease",
+    "worktree",
+    "cli"
+  ],
+  "os": [
+    "darwin"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js"
+  },
+  "bin": {
+    "simlease": "bin/simlease.js",
+    "simboot": "bin/simboot.js"
+  },
+  "files": [
+    "index.js",
+    "bin/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test"
+  }
+}
